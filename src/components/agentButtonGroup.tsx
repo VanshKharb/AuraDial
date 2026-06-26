@@ -12,6 +12,7 @@ const ButtonGroup: React.FC<ButtonGroupProps> = ({ onSelect, activeSection }) =>
     const buttons = [
         { key: "welcome", label: "Details" },
         { key: "knowledge", label: "Knowledge Base" },
+        { key: "VoiceBot", label: "Voice Bot" },
         // { key: "Configurations", label: "Configurations" },
         // { key: "Post Call", label: "Post Call" },
         // { key: "Recent Calls", label: "Recent Calls" },

@@ -7,7 +7,7 @@ import { Send } from 'lucide-react'; // Assuming you're using lucide-react for i
 import Groq from "groq-sdk";
 
 const groq = new Groq({
-    apiKey: "", // 🔑 hard-coded for testing
+    apiKey: process.env.NEXT_PUBLIC_GROQ_API_KEY || "",
     dangerouslyAllowBrowser: true,   // ⚠️ allow running in browser
 });
 
@@ -156,7 +156,7 @@ const ChatbotPanel = () => {
               }`}
             >
               <p>{message.text}</p>
-              <p className="text-gray-400 text-sm mt-1">{message.timestamp}</p>
+              <p className="text-gray-900 text-sm mt-1">{message.timestamp}</p>
             </div>
           ))}
         </div>

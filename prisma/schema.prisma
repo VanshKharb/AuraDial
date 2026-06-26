@@ -33,6 +33,8 @@ model User {
   password       String // Hashed password
   name           String?
   role           UserRole                 @default(MEMBER)
+  otp            String?   // For OTP storage
+  otpExpiry      DateTime? // OTP expiry
   createdAt      DateTime                 @default(now())
   updatedAt      DateTime                 @updatedAt
   organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)

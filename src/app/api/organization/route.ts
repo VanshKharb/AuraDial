@@ -4,54 +4,14 @@ import { auth } from "@/lib/auth";
 
 const prisma = new PrismaClient();
 
-export async function GET(req: NextRequest) {
-  try {
-    const session = await auth();
-    const userId = session?.user?.id;
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, error: "Authentication required" },
-        { status: 401 }
-      );
-    }
-
-    // Fetch organizations where the user is a member
-    const organizations = await prisma.organization.findMany({
-      where: {
-        users: {
-          some: {
-            id: userId,
-          },
-        },
-      },
-      select: {
-        id: true,
-        name: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
-
-    return NextResponse.json(
-      { success: true, data: organizations },
-      { status: 200 }
-    );
-  } catch (error: any) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Internal server error",
-        details: error.message,
-      },
-      { status: 500 }
-    );
-  }
-}
-
 export async function POST(req: NextRequest) {
+  console.log("Received organization creation request");
+  
   try {
     const session = await auth();
     const userId = session?.user?.id;
+    const userRole = session?.user?.role;
+
     if (!userId) {
       return NextResponse.json(
         { success: false, error: "Authentication required" },
@@ -59,7 +19,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { name, description } = await req.json();
+    // Restrict organization creation to ADMIN users
+    if (userRole !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, error: "Only ADMIN users can create organizations" },
+        { status: 403 }
+      );
+    }
+
+    const { name } = await req.json();
+
+    // Validate required fields
     if (!name) {
       return NextResponse.json(
         { success: false, error: "Missing required field: name" },
@@ -89,11 +59,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create organization and connect it to the user
+    // Create organization and connect the user
     const organization = await prisma.organization.create({
       data: {
         name,
-        description: description || null,
         createdAt: new Date(),
         updatedAt: new Date(),
         users: {
@@ -113,17 +82,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        data: organization,
+        data: {
+          id: organization.id,
+          name: organization.name,
+          createdAt: organization.createdAt,
+          updatedAt: organization.updatedAt,
+        },
         message: "Organization created successfully",
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
         error: "Internal server error",
-        details: error.message,
+        details: typeof error === "object" && error !== null && "message" in error ? (error as { message: string }).message : String(error),
       },
       { status: 500 }
     );

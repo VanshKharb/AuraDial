@@ -6,6 +6,7 @@ import ButtonGroup from "@/components/agentButtonGroup";
 import WelcomeMessageSection from "@/components/welcomeMessageSection";
 import ConversationalFlowSection from "@/components/ConversationalFlow";
 import KnowledgeBasePanel from "@/components/KnowledgeBase"; // renamed for clarity
+import VoicebotPanel from "./agentVoiceBot";
 
 const collapsibleContentStyles = `
   .collapsible-content {
@@ -38,6 +39,10 @@ const MainContent = () => {
         return (
           <KnowledgeBasePanel/>
         );
+        case "VoiceBot":
+            return (
+              <VoicebotPanel/>
+            );
       default:
         return null;
     }
